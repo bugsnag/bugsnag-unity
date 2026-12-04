@@ -26,6 +26,8 @@
 - Added `DsymUUID` in managed event app metadata
 [#997](https://github.com/bugsnag/bugsnag-unity/pull/997)
 
+- (Android) Fix native frame library paths being truncated at the first `.so` when the app's package name contains `.so` (e.g. `com.so.myapp`)
+
 ## 8.9.1 (2026-04-01)
 
 ### Bug Fixes

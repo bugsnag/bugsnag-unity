@@ -61,45 +61,85 @@ namespace BugsnagUnity
             return (pString == IntPtr.Zero) ? null : Marshal.PtrToStringAnsi(pString);
         }
 
-        private static Int32 FindStringTerminator(IntPtr pString, string terminator)
+        internal const int MAX_LIBRARY_PATH_LENGTH = 4096;
+
+        // Finds the end of a path that may lack a NUL (IL2CPP off-by-one). A ".so" inside a directory
+        // name (e.g. package "com.so.myapp") is skipped: it only ends the path when followed by NUL, or in a
+        // "lib*" filename not followed by '/', '.' or '-'. Other matches are kept as a candidate until a '/'
+        // shows they were a directory. Peeking one byte past ".so" is safe: it is the NUL slot.
+        internal static Int32 FindStringTerminator(IntPtr pString, string terminator)
         {
-            if (pString == IntPtr.Zero)
+            if (pString == IntPtr.Zero || string.IsNullOrEmpty(terminator))
             {
                 return 0;
             }
 
-            var i = 0;
-            var terminatorIndex = 0;
-            while (true)
+            var first = terminator[0];
+            var length = terminator.Length;
+            var matched = 0;
+            var componentStart = 0;
+            var candidate = -1;
+            for (var i = 0; i < MAX_LIBRARY_PATH_LENGTH; i++)
             {
                 var b = Marshal.ReadByte(pString, i);
-
                 if (b == 0)
                 {
-                    break;
+                    return candidate >= 0 ? candidate : i;
                 }
 
-                // next index
-                i++;
-
-                var ch = Convert.ToChar(b);
-
-                if (terminator[terminatorIndex] == ch)
+                if (matched > 0 && b == terminator[matched])
                 {
-                    terminatorIndex++;
-
-                    if (terminatorIndex == terminator.Length)
-                    {
-                        break;
-                    }
+                    matched++;
+                }
+                else if (b == first)
+                {
+                    matched = 1;
+                    continue;
                 }
                 else
                 {
-                    terminatorIndex = 0;
+                    matched = 0;
+                    if (b == '/')
+                    {
+                        componentStart = i + 1;
+                        candidate = -1;
+                    }
+                    // non-printable: we have run past the end of the string
+                    else if (candidate >= 0 && (b < 0x20 || b >= 0x7F))
+                    {
+                        return candidate;
+                    }
+                    continue;
                 }
+
+                if (matched < length)
+                {
+                    continue;
+                }
+
+                matched = 0;
+                var end = i + 1;
+                var next = Marshal.ReadByte(pString, end);
+                if (next == 0)
+                {
+                    return end;
+                }
+                if (next == '/')
+                {
+                    continue;
+                }
+                if (next != '.' && next != '-' &&
+                    end - componentStart > 3 &&
+                    Marshal.ReadByte(pString, componentStart) == 'l' &&
+                    Marshal.ReadByte(pString, componentStart + 1) == 'i' &&
+                    Marshal.ReadByte(pString, componentStart + 2) == 'b')
+                {
+                    return end;
+                }
+                candidate = end;
             }
 
-            return i;
+            return candidate >= 0 ? candidate : MAX_LIBRARY_PATH_LENGTH;
         }
 
         internal static StackTraceLine[] ToStackFrames(System.Exception exception, Func<System.Exception, IntPtr[], String, String, StackTraceLine[]> stackTransformer)
