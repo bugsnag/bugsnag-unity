@@ -39,6 +39,8 @@ namespace BugsnagUnityTests
         private const string LibSoPackagePath = "/data/app/~~abc==/lib.so.zynga-xyz==/lib/arm64/libil2cpp.so";
         private const string ComLibSoPackagePath = "/data/app/~~abc==/com.lib.so.zynga-xyz==/lib/arm64/libil2cpp.so";
         private const string ComLibsoPackagePath = "/data/app/com.libso.zynga-1/lib/arm/libil2cpp.so";
+        private const string LibSoappPackagePath = "/data/app/lib.soapp-xyz==/lib/arm64/libil2cpp.so";
+        private const string LibSoUnderscorePackagePath = "/data/app/~~abc==/lib.so_myapp-xyz==/lib/arm64/libil2cpp.so";
 
         [Test]
         public void NullPointerReturnsZero()
@@ -53,6 +55,8 @@ namespace BugsnagUnityTests
         [TestCase(LibSoPackagePath)]
         [TestCase(ComLibSoPackagePath)]
         [TestCase(ComLibsoPackagePath)]
+        [TestCase(LibSoappPackagePath)]
+        [TestCase(LibSoUnderscorePackagePath)]
         public void NulTerminatedPathReturnsFullLength(string path)
         {
             Assert.AreEqual(path.Length, Measure(path));
@@ -65,6 +69,8 @@ namespace BugsnagUnityTests
         [TestCase(LibSoPackagePath)]
         [TestCase(ComLibSoPackagePath)]
         [TestCase(ComLibsoPackagePath)]
+        [TestCase(LibSoappPackagePath)]
+        [TestCase(LibSoUnderscorePackagePath)]
         public void UnterminatedPathStopsAtLibraryExtension(string path)
         {
             Assert.AreEqual(path.Length, Measure(path, nulTerminated: false, trailing: Encoding.ASCII.GetBytes("garbage\0")));
@@ -82,6 +88,8 @@ namespace BugsnagUnityTests
         [TestCase(SoPackagePath, '.', "garbage\0")]
         [TestCase(LibSoPackagePath, '.', "\u0001")]
         [TestCase(ComLibSoPackagePath, '-', "abc\0")]
+        [TestCase(LibSoappPackagePath, 'a', "pp/x\0")]
+        [TestCase(ApkPath, '_', "myapp\0")]
         public void UnterminatedPathIgnoresPathLikeGarbage(string path, char nulSlot, string trailing)
         {
             Assert.AreEqual(path.Length, Measure(path, nulTerminated: false, trailing: Encoding.ASCII.GetBytes(trailing), nulSlot: (byte)nulSlot));

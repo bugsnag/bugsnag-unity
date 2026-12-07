@@ -63,10 +63,11 @@ namespace BugsnagUnity
 
         internal const int MAX_LIBRARY_PATH_LENGTH = 4096;
 
-        // Finds the end of a path that may lack a NUL (IL2CPP off-by-one). A ".so" inside a directory
-        // name (e.g. package "com.so.myapp") is skipped: it only ends the path when followed by NUL, or in a
-        // "lib*" filename not followed by '/', '.' or '-'. Other matches are kept as a candidate until a '/'
-        // shows they were a directory. Peeking one byte past ".so" is safe: it is the NUL slot.
+        // Finds the end of a path that may lack a NUL (IL2CPP off-by-one). Android libraries live under a
+        // "lib" directory (".../lib/<abi>/libil2cpp.so"), after the package directory, so a ".so" only ends
+        // the path when followed by NUL, or after a "/lib/" directory and not followed by '/'. Any other match
+        // (e.g. package "com.so.myapp" or "lib.soapp") is kept as a candidate until a '/' shows it was a
+        // directory. Peeking one byte past ".so" is safe: it is the NUL slot.
         internal static Int32 FindStringTerminator(IntPtr pString, string terminator)
         {
             if (pString == IntPtr.Zero || string.IsNullOrEmpty(terminator))
@@ -78,6 +79,7 @@ namespace BugsnagUnity
             var length = terminator.Length;
             var matched = 0;
             var componentStart = 0;
+            var inLibDir = false;
             var candidate = -1;
             for (var i = 0; i < MAX_LIBRARY_PATH_LENGTH; i++)
             {
@@ -101,6 +103,13 @@ namespace BugsnagUnity
                     matched = 0;
                     if (b == '/')
                     {
+                        if (i - componentStart == 3 &&
+                            Marshal.ReadByte(pString, componentStart) == 'l' &&
+                            Marshal.ReadByte(pString, componentStart + 1) == 'i' &&
+                            Marshal.ReadByte(pString, componentStart + 2) == 'b')
+                        {
+                            inLibDir = true;
+                        }
                         componentStart = i + 1;
                         candidate = -1;
                     }
@@ -120,23 +129,14 @@ namespace BugsnagUnity
                 matched = 0;
                 var end = i + 1;
                 var next = Marshal.ReadByte(pString, end);
-                if (next == 0)
+                if (next == 0 || (inLibDir && next != '/'))
                 {
                     return end;
                 }
-                if (next == '/')
+                if (next != '/')
                 {
-                    continue;
+                    candidate = end;
                 }
-                if (next != '.' && next != '-' &&
-                    end - componentStart > 3 &&
-                    Marshal.ReadByte(pString, componentStart) == 'l' &&
-                    Marshal.ReadByte(pString, componentStart + 1) == 'i' &&
-                    Marshal.ReadByte(pString, componentStart + 2) == 'b')
-                {
-                    return end;
-                }
-                candidate = end;
             }
 
             return candidate >= 0 ? candidate : MAX_LIBRARY_PATH_LENGTH;
