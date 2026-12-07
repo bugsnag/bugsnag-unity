@@ -119,6 +119,13 @@ namespace BugsnagUnityTests
         }
 
         [Test]
+        public void PathWithoutSoExtensionStopsAtNonPrintableByte()
+        {
+            const string path = "/data/app/com.example/lib/arm64/libil2cpp";
+            Assert.AreEqual(path.Length, Measure(path, nulTerminated: false, trailing: new byte[] { 0 }, nulSlot: 0x01));
+        }
+
+        [Test]
         public void NonLibFilenameFallsBackToLastSoBeforeGarbage()
         {
             const string path = "/system/vendor/il2cpp.so";

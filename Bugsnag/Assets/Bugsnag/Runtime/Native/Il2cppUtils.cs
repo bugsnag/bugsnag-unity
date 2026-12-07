@@ -113,9 +113,9 @@ namespace BugsnagUnity
                         candidate = -1;
                     }
                     // non-printable: we have run past the end of the string
-                    else if (candidate >= 0 && (b < 0x20 || b >= 0x7F))
+                    else if (b < 0x20 || b >= 0x7F)
                     {
-                        return candidate;
+                        return candidate >= 0 ? candidate : i;
                     }
                     continue;
                 }
