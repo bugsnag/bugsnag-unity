@@ -96,6 +96,22 @@ namespace BugsnagUnityTests
         }
 
         [Test]
+        public void SingleCharacterTerminatorIsMatched()
+        {
+            var bytes = Encoding.ASCII.GetBytes("/lib/abc!xyz\0");
+            var ptr = Marshal.AllocHGlobal(bytes.Length);
+            try
+            {
+                Marshal.Copy(bytes, 0, ptr, bytes.Length);
+                Assert.AreEqual("/lib/abc!".Length, Il2cppUtils.FindStringTerminator(ptr, "!"));
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(ptr);
+            }
+        }
+
+        [Test]
         public void PathWithoutSoExtensionStopsAtNul()
         {
             const string path = "/data/app/com.example/lib/arm64/libil2cpp";

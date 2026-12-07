@@ -96,7 +96,6 @@ namespace BugsnagUnity
                 else if (b == first)
                 {
                     matched = 1;
-                    continue;
                 }
                 else
                 {
