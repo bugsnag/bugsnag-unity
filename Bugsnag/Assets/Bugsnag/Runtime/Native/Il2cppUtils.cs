@@ -63,12 +63,11 @@ namespace BugsnagUnity
 
         internal const int MAX_LIBRARY_PATH_LENGTH = 4096;
 
-        // Finds the end of a path that may lack a NUL (IL2CPP off-by-one). Android libraries live under a
-        // "lib" directory (".../lib/<abi>/libil2cpp.so"), after the package directory, so a ".so" only ends
-        // the path when followed by NUL, or after a "/lib/" directory. Any other match (e.g. package
-        // "com.so.myapp" or "lib.soapp") is kept as a candidate until a '/' shows it was a directory.
-        // Assumes an ASCII app install path with no "lib" directory before the package directory, and that
-        // IL2CPP allocates strlen + 1 bytes, so peeking one byte past ".so" reads the NUL slot.
+        // Finds the end of a path that may lack a NUL (IL2CPP off-by-one). As before, the path ends at NUL or at
+        // the first ".so", except inside an Android app install directory (".../app/<package>/lib/<abi>/"):
+        // there a ".so" before the "lib" directory belongs to the package name (e.g. "com.so.myapp") and is
+        // skipped, since a "lib" directory always follows within the string. Control bytes end the path.
+        // Assumes IL2CPP allocates strlen + 1 bytes, so peeking one byte past ".so" reads the NUL slot.
         internal static Int32 FindStringTerminator(IntPtr pString, string terminator)
         {
             if (pString == IntPtr.Zero || string.IsNullOrEmpty(terminator))
@@ -80,15 +79,12 @@ namespace BugsnagUnity
             var length = terminator.Length;
             var matched = 0;
             var componentStart = 0;
+            var inAppDir = false;
             var inLibDir = false;
             var candidate = -1;
             for (var i = 0; i < MAX_LIBRARY_PATH_LENGTH; i++)
             {
                 var b = Marshal.ReadByte(pString, i);
-                if (b == 0)
-                {
-                    return candidate >= 0 ? candidate : i;
-                }
 
                 if (matched > 0 && b == terminator[matched])
                 {
@@ -103,18 +99,25 @@ namespace BugsnagUnity
                     matched = 0;
                     if (b == '/')
                     {
-                        if (i - componentStart == 3 &&
-                            Marshal.ReadByte(pString, componentStart) == 'l' &&
-                            Marshal.ReadByte(pString, componentStart + 1) == 'i' &&
-                            Marshal.ReadByte(pString, componentStart + 2) == 'b')
+                        if (i - componentStart == 3)
                         {
-                            inLibDir = true;
+                            var c0 = Marshal.ReadByte(pString, componentStart);
+                            var c1 = Marshal.ReadByte(pString, componentStart + 1);
+                            var c2 = Marshal.ReadByte(pString, componentStart + 2);
+                            if (c0 == 'l' && c1 == 'i' && c2 == 'b')
+                            {
+                                inLibDir = true;
+                            }
+                            else if (c0 == 'a' && c1 == 'p' && c2 == 'p')
+                            {
+                                inAppDir = true;
+                            }
                         }
                         componentStart = i + 1;
                         candidate = -1;
                     }
-                    // non-printable: we have run past the end of the string
-                    else if (b < 0x20 || b >= 0x7F)
+                    // NUL or control byte: end of the string
+                    else if (b < 0x20 || b == 0x7F)
                     {
                         return candidate >= 0 ? candidate : i;
                     }
@@ -128,7 +131,7 @@ namespace BugsnagUnity
 
                 matched = 0;
                 var end = i + 1;
-                if (inLibDir || end >= MAX_LIBRARY_PATH_LENGTH)
+                if (inLibDir || !inAppDir || end >= MAX_LIBRARY_PATH_LENGTH)
                 {
                     return end;
                 }
@@ -186,8 +189,8 @@ namespace BugsnagUnity
 #if UNITY_ANDROID
 
                  // Marshal.PtrToStringAnsi without a limit is unsafe due to an off-by-one error where `strncpy` is
-                 // incorrectly given `strlen` instead of `strlen + 1`, so we look for ".so" as a terminator (or NULL
-                 // whichever comes first)
+                 // incorrectly given `strlen` instead of `strlen + 1`, so we look for the ".so" that ends the library
+                 // filename as a terminator, skipping one in the app's package name (or NULL whichever comes first)
                  var iMainImageFileNameLimit = Il2cppUtils.FindStringTerminator(pImageName, ".so");
                  mainImageFileName = Il2cppUtils.ExtractString(pImageName, iMainImageFileNameLimit);
                  mainImageUuid = Il2cppUtils.ExtractString(pImageUuid, IL2CPP_BUILD_ID_MAX_LENGTH);

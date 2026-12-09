@@ -18,7 +18,7 @@
 
 ### Dependencies
 
-- Update bugsnag-cli to [v3.10.8](https//github.com/bugsnag/bugsnag-cli/releases/tag/v3.10.8) [#1010](https://github.com/bugsnag/bugsnag-unity/pull/1010)
+- Update bugsnag-cli to [v3.10.8](https://github.com/bugsnag/bugsnag-cli/releases/tag/v3.10.8) [#1010](https://github.com/bugsnag/bugsnag-unity/pull/1010)
 
 ## 8.9.1 (2026-04-01)
 

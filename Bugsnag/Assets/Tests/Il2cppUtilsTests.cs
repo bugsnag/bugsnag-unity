@@ -12,7 +12,7 @@ namespace BugsnagUnityTests
         // nulTerminated: false simulates the IL2CPP off-by-one (NUL slot holds garbage)
         private static int Measure(string value, bool nulTerminated = true, byte[] trailing = null, byte nulSlot = (byte)'X')
         {
-            var bytes = Encoding.ASCII.GetBytes(value);
+            var bytes = Encoding.UTF8.GetBytes(value);
             trailing = trailing ?? new byte[0];
             var size = bytes.Length + 1 + trailing.Length;
             var ptr = Marshal.AllocHGlobal(size);
@@ -125,6 +125,21 @@ namespace BugsnagUnityTests
         {
             const string path = "/data/app/com.example/lib/arm64/libil2cpp";
             Assert.AreEqual(path.Length, Measure(path, nulTerminated: false, trailing: new byte[] { 0 }, nulSlot: 0x01));
+        }
+
+        // Outside an app install directory the path ends at the first ".so", so garbage is never added
+        [TestCase("/system/vendor/il2cpp.so", '/', "x.so\0")]
+        [TestCase("/data/local/tmp/libil2cpp.so", '.', "so/abc.so\0")]
+        public void PathOutsideAppDirectoryIgnoresGarbage(string path, char nulSlot, string trailing)
+        {
+            Assert.AreEqual(path.Length, Measure(path, nulTerminated: false, trailing: Encoding.ASCII.GetBytes(trailing), nulSlot: (byte)nulSlot));
+        }
+
+        [Test]
+        public void NonAsciiPathIsNotTruncated()
+        {
+            const string path = "/data/local/\u6d4b\u8bd5/lib/arm64/libil2cpp.so";
+            Assert.AreEqual(Encoding.UTF8.GetByteCount(path), Measure(path));
         }
 
         [Test]
