@@ -65,9 +65,10 @@ namespace BugsnagUnity
 
         // Finds the end of a path that may lack a NUL (IL2CPP off-by-one). Android libraries live under a
         // "lib" directory (".../lib/<abi>/libil2cpp.so"), after the package directory, so a ".so" only ends
-        // the path when followed by NUL, or after a "/lib/" directory and not followed by '/'. Any other match
-        // (e.g. package "com.so.myapp" or "lib.soapp") is kept as a candidate until a '/' shows it was a
-        // directory. Peeking one byte past ".so" is safe: it is the NUL slot.
+        // the path when followed by NUL, or after a "/lib/" directory. Any other match (e.g. package
+        // "com.so.myapp" or "lib.soapp") is kept as a candidate until a '/' shows it was a directory.
+        // Assumes an ASCII app install path with no "lib" directory before the package directory, and that
+        // IL2CPP allocates strlen + 1 bytes, so peeking one byte past ".so" reads the NUL slot.
         internal static Int32 FindStringTerminator(IntPtr pString, string terminator)
         {
             if (pString == IntPtr.Zero || string.IsNullOrEmpty(terminator))
@@ -127,8 +128,12 @@ namespace BugsnagUnity
 
                 matched = 0;
                 var end = i + 1;
+                if (inLibDir || end >= MAX_LIBRARY_PATH_LENGTH)
+                {
+                    return end;
+                }
                 var next = Marshal.ReadByte(pString, end);
-                if (next == 0 || (inLibDir && next != '/'))
+                if (next == 0)
                 {
                     return end;
                 }

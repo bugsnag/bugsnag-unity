@@ -90,6 +90,8 @@ namespace BugsnagUnityTests
         [TestCase(ComLibSoPackagePath, '-', "abc\0")]
         [TestCase(LibSoappPackagePath, 'a', "pp/x\0")]
         [TestCase(ApkPath, '_', "myapp\0")]
+        [TestCase(PlainPath, '/', "abc\0")]
+        [TestCase(SoPackagePath, '/', "abc\0")]
         public void UnterminatedPathIgnoresPathLikeGarbage(string path, char nulSlot, string trailing)
         {
             Assert.AreEqual(path.Length, Measure(path, nulTerminated: false, trailing: Encoding.ASCII.GetBytes(trailing), nulSlot: (byte)nulSlot));
