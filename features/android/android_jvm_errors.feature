@@ -29,9 +29,7 @@ Feature: Android JVM Exceptions
         # Stacktrace validation
     And the error payload field "events.0.exceptions.0.stacktrace" is a non-empty array
     And the event "exceptions.0.stacktrace.0.method" equals "com.example.bugsnagcrashplugin.CrashHelper.triggerJvmException()"
-    And the exception "stacktrace.0.file" equals one of:
-      | CrashHelper.java  |
-      | SourceFile |
+    And the error payload field "events.0.exceptions.0.stacktrace.0.file" matches the regex "^(CrashHelper[.]java|SourceFile|r8-map-id-[0-9a-f]+)$"
     And the error payload field "events.0.exceptions.0.stacktrace.0.lineNumber" is a number
     And the error payload field "events.0.threads" is null
 
@@ -63,9 +61,7 @@ Feature: Android JVM Exceptions
 
         # Stacktrace validation
     And the error payload field "events.0.exceptions.0.stacktrace" is a non-empty array
-    And the exception "stacktrace.0.file" equals one of:
-      | CrashHelper.java  |
-      | SourceFile |
+    And the error payload field "events.0.exceptions.0.stacktrace.0.file" matches the regex "^(CrashHelper[.]java|SourceFile|r8-map-id-[0-9a-f]+)$"
     And the error payload field "events.0.exceptions.0.stacktrace.0.lineNumber" is a number
     And the error payload field "events.0.threads" is not null
 

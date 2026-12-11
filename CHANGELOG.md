@@ -20,11 +20,15 @@
 [#977](https://github.com/bugsnag/bugsnag-unity/pull/977)
 - Added `DsymUUID` in managed event app metadata
 [#997](https://github.com/bugsnag/bugsnag-unity/pull/997)
+- Fix "Duplicate class kotlin..." Android build errors when the Gradle project also resolves Maven dependencies, such as the androidx libraries Unity 6 adds for the GameActivity entry point. BugSnag now requests kotlin-stdlib from Maven instead of using its bundled Kotlin libraries in that case, and also when a build has no kotlin-stdlib at all (EDM4U support enabled without an External Dependency Manager installed). The EDM4U dependencies now include kotlin-stdlib-jdk8
+[#1012](https://github.com/bugsnag/bugsnag-unity/pull/1012)
 
 ### Dependencies
 
 Update bugsnag-cli to [v3.10.8](https//github.com/bugsnag/bugsnag-cli/releases/tag/v3.10.8) [#1010](https://github.com/bugsnag/bugsnag-unity/pull/1010)
 Update bugsnag-android to [v6.28.2](https://github.com/bugsnag/bugsnag-android/releases/tag/v6.28.2) [#1012](https://github.com/bugsnag/bugsnag-unity/pull/1012)
+Update the bundled Kotlin standard library to v1.9.0, which bugsnag-android v6.28.2 requires [#1012](https://github.com/bugsnag/bugsnag-unity/pull/1012)
+On Unity 2021 and 2022, Android builds now need a Minimum API Level of 24 or higher, or Minify turned on. See [UPGRADING.md](./UPGRADING.md) [#1012](https://github.com/bugsnag/bugsnag-unity/pull/1012)
 
 ## 8.9.1 (2026-04-01)
 
