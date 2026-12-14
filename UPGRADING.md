@@ -9,6 +9,26 @@ If you are using the `DiscardClasses` and `RedactedKeys` sections of the Bugsnag
 
 `Event.Unhandled` (accessed via OnError and OnSend callbacks) is now non-nullable.
 
+## Android: Kotlin 1.9 (bugsnag-android v6.28.2)
+
+bugsnag-android v6.28.2 is built with Kotlin 1.9, so the bundled Kotlin standard library
+(`Assets/Bugsnag/Plugins/Android/Kotlin/kotlin-stdlib.jar`) is now v1.9.0. The EDM4U package
+asks for `org.jetbrains.kotlin:kotlin-stdlib:1.9.0` and `org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.0`. If your project ships another copy of
+the Kotlin standard library, it must be v1.9.0 or newer. Remove any older `kotlin-stdlib-jdk7` or
+`kotlin-stdlib-jdk8` jars: their classes are now part of `kotlin-stdlib`, so keeping them
+causes duplicate class errors.
+
+On **Unity 2021 and 2022**, the Android build tools that ship with Unity cannot process
+Kotlin 1.9 code when they have to support Android versions older than 7.0. The build then
+fails with `ERROR:D8: com.android.tools.r8.kotlin.H`. To avoid it, in Player Settings >
+Other Settings, set **Minimum API Level** to 24 (Android 7.0) or higher.
+
+If your game must still support Android 5.x or 6.x, keep your Minimum API Level and instead
+turn on **Minify** in Player Settings > Publishing Settings for each build type you use
+(Release and Development).
+
+Unity 6 is not affected.
+
 ## iOS simulator support
 
 The iOS library is now supplied as an XCFramework. When upgrading an installation

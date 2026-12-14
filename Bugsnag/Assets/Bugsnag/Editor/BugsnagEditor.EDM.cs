@@ -12,7 +12,7 @@ namespace BugsnagUnity.Editor
     {
 
         // The kotlin Version here needs to match the one in the rake build file. Both should reflect what the android notifier is using.
-        private const string ANDROID_DEPS_XML = "<dependencies><androidPackages><repositories><repository>https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-stdlib</repository></repositories><androidPackage spec=\"org.jetbrains.kotlin:kotlin-stdlib:1.4.32\"></androidPackage></androidPackages></dependencies>";
+        private const string ANDROID_DEPS_XML = "<dependencies><androidPackages><repositories><repository>https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-stdlib</repository></repositories><androidPackage spec=\"org.jetbrains.kotlin:kotlin-stdlib:1.9.0\"></androidPackage><androidPackage spec=\"org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.0\"></androidPackage></androidPackages></dependencies>";
 
         private const string EDM_MENU_ITEM = "Window/BugSnag/Enable EDM4U Support";
 
