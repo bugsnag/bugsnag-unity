@@ -27,5 +27,5 @@ android {
 }
 
 dependencies {
-    api "com.bugsnag:bugsnag-android-core:6.15.0"
+    api "com.bugsnag:bugsnag-android-core:6.28.2"
 }
