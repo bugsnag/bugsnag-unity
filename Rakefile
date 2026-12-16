@@ -4,6 +4,7 @@ require "rbconfig"
 require 'fileutils'
 require 'tmpdir'
 require "json"
+require 'date'
 
 HOST_OS = RbConfig::CONFIG['host_os']
 def is_mac?; HOST_OS =~ /darwin/i; end
@@ -91,15 +92,46 @@ def plugins_dir
   File.join(project_path, "Assets", "Bugsnag/Plugins")
 end
 
-def run_unit_tests
-  unity(
+def run_unit_tests(coverage: false)
+  coverage_results_path = File.join(current_directory, "coverage")
+  test_results_path = File.join(current_directory, "testResults.xml")
+  args = [
     "-runTests",
-    "-batchmode",
     "-projectPath",   project_path,
     "-testPlatform",  "EditMode",
-    "-testResults",   File.join(current_directory, "testResults.xml"),
-    quit: false                       
-  )
+    "-testResults",   test_results_path,
+  ]
+  if coverage
+    args += [
+      "-enableCodeCoverage",
+      "-debugCodeOptimization",
+      "-coverageResultsPath", coverage_results_path,
+      "-coverageOptions",
+      "generateAdditionalMetrics;generateBadgeReport;generateHtmlReport;assemblyFilters:+BugsnagUnity",
+    ]
+  end
+
+  # Unity -runTests exits with code 1 even when all tests pass (especially with
+  # coverage enabled). Check the XML results directly instead of relying on the
+  # exit code.
+  unity_cmd = [unity_executable, "-batchmode", "-logFile", "unity.log", "-nographics"] + args
+  system(*unity_cmd)
+  unity_exit = $?.exitstatus
+
+  if File.exist?(test_results_path)
+    require "rexml/document"
+    doc = REXML::Document.new(File.read(test_results_path))
+    failed = doc.root.attributes["failed"].to_i
+    if failed > 0
+      puts File.read("unity.log") if File.exist?("unity.log")
+      raise "Unity unit tests failed: #{failed} failure(s). See testResults.xml for details."
+    end
+    # Tests passed (XML exists and failed == 0) — ignore Unity's exit code
+  elsif unity_exit != 0
+    # No XML produced and Unity exited non-zero — genuine crash
+    puts File.read("unity.log") if File.exist?("unity.log")
+    raise "Unity unit tests did not produce testResults.xml (exit #{unity_exit}) — Unity may have crashed."
+  end
 end
 
 
@@ -287,6 +319,58 @@ def build_upm_edm4u_package
   end
 end
 
+desc 'Bump project version files. Usage: rake bump VERSION="1.2.3"'
+task :bump do
+  version = ENV['VERSION']
+  unless version && version.match(/\A\d+\.\d+\.\d+\z/)
+    raise 'Usage: rake bump VERSION="1.2.3" (version must be in X.Y.Z format)'
+  end
+
+  puts "Bumping version to #{version}"
+
+  # Update AssemblyInfo.cs
+  assembly_info_path = File.join("Bugsnag", "Assets", "Bugsnag", "Runtime", "AssemblyInfo.cs")
+  if File.exist?(assembly_info_path)
+    assembly_content = File.read(assembly_info_path)
+    pattern = /AssemblyVersion\("\d+\.\d+\.\d+(?:\.\d+)?"\)/
+    target = "AssemblyVersion(\"#{version}.0\")"
+
+    if assembly_content =~ pattern
+      if assembly_content.include?(target)
+        puts "AssemblyVersion already set to #{version} in #{assembly_info_path}; skipping"
+      else
+        new_assembly = assembly_content.sub(pattern, target)
+        File.write(assembly_info_path, new_assembly)
+        puts "Updated #{assembly_info_path}"
+      end
+    else
+      raise "AssemblyVersion(...) not found or not in expected format in #{assembly_info_path}; version #{version} was not applied"
+    end
+  else
+    puts "Warning: #{assembly_info_path} not found"
+  end
+
+  # Update CHANGELOG.md: replace the leading '## TBD' section with a release header only
+  changelog_path = File.join("CHANGELOG.md")
+  if File.exist?(changelog_path)
+    changelog = File.read(changelog_path)
+    date_str = Date.today.strftime('%Y-%m-%d')
+    version_header = "## #{version} (#{date_str})"
+
+    if changelog =~ /^##\s+TBD/
+      updated = changelog.sub(/^##\s+TBD/, version_header)
+      File.write(changelog_path, updated)
+      puts "Updated #{changelog_path} with release #{version}"
+    else
+      puts "No '## TBD' section found in #{changelog_path}; please update version manually"
+    end
+  else
+    puts "Warning: #{changelog_path} not found"
+  end
+
+  puts "Done."
+end
+
 namespace :plugin do
   namespace :build do
     cocoa_build_dir = "bugsnag-cocoa-build"
@@ -417,13 +501,27 @@ namespace :plugin do
 
           FileUtils.cp_r(File.join(build_type, "bugsnag-osx.bundle"), osx_dir)
 
-          # for ios and tvos we need to build a fat binary that includes architecture
-          # slices for both the device and the simulator
           [["iphone", "ios", ios_dir], ["appletv", "tvos", tvos_dir]].each do |long_name, short_name, directory|
             library = "libbugsnag-#{short_name}.a"
             device_library = File.join("#{build_type}-#{long_name}os", library)
             simulator_dir = "#{build_type}-#{long_name}simulator"
             simulator_library = File.join(simulator_dir, library)
+            if short_name == "ios"
+              sh "lipo", device_library, "-verify_arch", "arm64"
+              sh "lipo", simulator_library, "-verify_arch", "arm64", "x86_64"
+              Dir.mktmpdir do |tmpdir|
+                xcframework = File.join(tmpdir, "bugsnag-ios.xcframework")
+                sh "xcodebuild", "-create-xcframework", "-library", device_library,
+                   "-library", simulator_library, "-output", xcframework
+                output = File.join(directory, "bugsnag-ios.xcframework")
+                FileUtils.rm_rf(output)
+                FileUtils.mv(xcframework, output)
+              end
+              FileUtils.rm_f(File.join(directory, library))
+              FileUtils.rm_f(File.join(directory, "#{library}.meta"))
+              next
+            end
+
             simulator_x64 = File.join(simulator_dir, "libBugsnagStatic-x64.a")
             output_library = File.join(directory, library)
 
@@ -476,7 +574,7 @@ namespace :test do
 
   desc "Run In Editor Unit Tests"
   task :run_editor_unit_tests do
-    run_unit_tests
+    run_unit_tests(coverage: true)
   end
 
   namespace :android do

@@ -148,6 +148,7 @@ GameObject:
   - component: {fileID: 355371107}
   - component: {fileID: 355371108}
   - component: {fileID: 355371109}
+  - component: {fileID: 355371110}
   m_Layer: 0
   m_Name: Config
   m_TagString: Untagged
@@ -391,6 +392,50 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   CustomStacktrace: 'Main.CUSTOM1 () (at Assets/Scripts/Main.cs:123)
+--- !u!1 &400000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 400000003}
+  - component: {fileID: 400000002}
+  m_Layer: 0
+  m_Name: BreadcrumbUnserializableMetadata
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &400000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 400000001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1754371141}
+  m_RootOrder: 7
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &400000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 400000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d18d41bf91d304bbf9ad6beaa15a94a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 
     Main.CUSTOM2
     () (at Assets/Scripts/Main.cs:123)'
@@ -426,6 +471,18 @@ MonoBehaviour:
 
     Main.CUSTOM2
     () (at Assets/Scripts/Main.cs:123)'
+--- !u!114 &355371110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 355371092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7362c3e39d438464492bbb99c0ff80cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &372057234
 GameObject:
   m_ObjectHideFlags: 0
@@ -1516,6 +1573,8 @@ GameObject:
   - component: {fileID: 1388241504}
   - component: {fileID: 1388241506}
   - component: {fileID: 1388241505}
+  - component: {fileID: 1388241507}
+  - component: {fileID: 1388241508}
   m_Layer: 0
   m_Name: Android
   m_TagString: Untagged
@@ -1676,6 +1735,30 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ad7cb7beeace84b0698b1d2cc73b3537, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1388241507
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1388241496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a8e7c6d5b4f3e2a1d0c9b8a7f6e5d4c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1388241508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1388241496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b7a6c5d4e3f2a1b0c9d8e7f6a5b4c3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   CustomStacktrace: 'Main.CUSTOM1 () (at Assets/Scripts/Main.cs:123)
@@ -2172,6 +2255,7 @@ Transform:
   - {fileID: 1947744086}
   - {fileID: 1105517632}
   - {fileID: 1114049720}
+  - {fileID: 400000002}
   m_Father: {fileID: 1789907206}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2397,6 +2481,8 @@ GameObject:
   - component: {fileID: 2039813474}
   - component: {fileID: 2039813477}
   - component: {fileID: 2039813478}
+  - component: {fileID: 2039813479}
+  - component: {fileID: 2039813480}
   m_Layer: 0
   m_Name: Events
   m_TagString: Untagged
@@ -2685,6 +2771,30 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 46d1b367baa7b44d09fd2de8ba62c4e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &2039813479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2039813460}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6a423a92a9043e78576d57d04f650eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &2039813480
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2039813460}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99bd9a8dbee64b4180e23ff901bc049c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &2059449697

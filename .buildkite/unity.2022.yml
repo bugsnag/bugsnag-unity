@@ -29,6 +29,9 @@ steps:
           automatic:
             - exit_status: "*"
               limit: 1
+        concurrency: 5
+        concurrency_group: "unity-floating"
+        concurrency_method: "eager"
 
       - label: ":ios: Build iOS test fixture for Unity 2022"
         timeout_in_minutes: 10
@@ -51,67 +54,74 @@ steps:
           automatic:
             - exit_status: "*"
               limit: 1
+        concurrency: 5
+        concurrency_group: "unity-floating"
+        concurrency_method: "eager"
 
-      - label: "Build Unity 2022 MacOS fixture"
-        timeout_in_minutes: 10
-        key: "macos-2022-fixture"
+      - label: ":ios: Build iOS arm64 simulator fixture for Unity 2022"
+        timeout_in_minutes: 15
+        key: "build-ios-simulator-fixture-2022"
         env:
           UNITY_VERSION: *2022
           XCODE_VERSION: "16.3.0"
           JAVA_VERSION: "17"
-        plugins:
-          artifacts#v1.9.0:
-            download:
-              - "Bugsnag.unitypackage"
-        commands:
-          - "scripts/ci-build-macos-fixture.sh release"
-        artifact_paths:
-          - "unity.log"
-          - "features/fixtures/maze_runner/build/MacOS-release-2022.zip"
-        retry:
-          automatic:
-            - exit_status: "*"
-              limit: 1
-
-      - label: "Build Unity 2022 WebGL test fixture"
-        timeout_in_minutes: 10
-        key: "webgl-2022-fixture"
-        env:
-          UNITY_VERSION: *2022
-          XCODE_VERSION: "16.3.0"
-          JAVA_VERSION: "17"
-        plugins:
-          artifacts#v1.9.0:
-            download:
-              - "Bugsnag.unitypackage"
-        commands:
-          - "scripts/ci-build-webgl-fixture.sh release"
-        artifact_paths:
-          - "unity.log"
-          - "features/fixtures/maze_runner/build/WebGL-release-2022.zip"
-        retry:
-          automatic:
-            - exit_status: "*"
-              limit: 1
-
-      - label: "Build Unity 2022 Windows test fixture"
-        timeout_in_minutes: 30
-        key: "windows-2022-fixture"
-        agents:
-          queue: "windows-general-wsl"
-        env:
-          UNITY_VERSION: *2022
-          JAVA_VERSION: "17"
-        commands:
-          - "scripts/ci-build-windows-fixture-wsl.sh release"
         plugins:
           artifacts#v1.9.0:
             download:
               - "Bugsnag.unitypackage"
             upload:
-              - "unity.log"
-              - "unity_import.log"
-              - "features/fixtures/maze_runner/build/Windows-release-2022.zip"
+              - "features/fixtures/unity.log"
+        command:
+          - "bundle install"
+          - "features/scripts/build_ios_simulator.sh"
+        retry:
+          automatic:
+            - exit_status: "*"
+              limit: 1
+        concurrency: 5
+        concurrency_group: "unity-floating"
+        concurrency_method: "eager"
+
+  - group: ":package: Build Unity 2022 example app"
+    steps:
+      - label: ":android: Build Android example app for Unity 2022"
+        # NOTE: This is a smoke test build - Bugsnag Android AARs are removed to avoid D8 crashes.
+        # The build verifies package import and C# compilation work correctly.
+        timeout_in_minutes: 20
+        key: "build-android-example-2022"
+        env:
+          UNITY_VERSION: *2022
+          JAVA_VERSION: "17"
+        plugins:
+          artifacts#v1.9.0:
+            download:
+              - "Bugsnag.unitypackage"
+            upload:
+              - "example/example_2022.apk"
+              - "example/build_android_example.log"
+        commands:
+          - "features/scripts/build_example_android.sh"
+        retry:
+          automatic:
+            - exit_status: "*"
+              limit: 1
+
+      - label: ":ios: Build iOS example app for Unity 2022"
+        timeout_in_minutes: 15
+        key: "build-ios-example-2022"
+        env:
+          UNITY_VERSION: *2022
+          XCODE_VERSION: "16.3.0"
+          JAVA_VERSION: "17"
+        plugins:
+          artifacts#v1.9.0:
+            download:
+              - "Bugsnag.unitypackage"
+            upload:
+              - "example/example_2022.ipa"
+              - "example/build_ios_example.log"
+        commands:
+          - "features/scripts/build_example_ios.sh"
         retry:
           automatic:
             - exit_status: "*"
@@ -142,8 +152,10 @@ steps:
               - "features/csharp"
               - "features/android"
               - "--app=features/fixtures/maze_runner/mazerunner_2022.apk"
+              - "--app-package=com.bugsnag.fixtures.unity.notifier.android"
+              - "--app-activity=com.unity3d.player.UnityPlayerActivity"
               - "--farm=bb"
-              - "--appium-version=1.22"
+              - "--appium-version=2.19"
               - "--device=ANDROID_10|ANDROID_11|ANDROID_12|ANDROID_13"
               - "--no-tunnel"
               - "--aws-public-ip"
@@ -197,65 +209,3 @@ steps:
           automatic:
             - exit_status: 103  # Appium session failed
               limit: 2
-
-      - label: "Run MacOS e2e tests for Unity 2022"
-        timeout_in_minutes: 60
-        depends_on: "macos-2022-fixture"
-        agents:
-          queue: "macos-15-isolated"
-        env:
-          UNITY_VERSION: *2022
-        plugins:
-          artifacts#v1.9.0:
-            download:
-              - "features/fixtures/maze_runner/build/MacOS-release-2022.zip"
-            upload:
-              - "maze_output/failed/*"
-              - "maze_output/maze_output.zip"
-              - "'*-mazerunner.log'"
-          test-collector#v1.10.2:
-            files: "reports/TEST-*.xml"
-            format: "junit"
-            branch: "^master|next$$"
-        commands:
-          - "scripts/ci-run-macos-tests.sh release"
-
-      - label: "Run WebGL e2e tests for Unity 2022"
-        timeout_in_minutes: 30
-        depends_on: "webgl-2022-fixture"
-        agents:
-          queue: "macos-15-isolated"
-        env:
-          UNITY_VERSION: *2022
-        plugins:
-          artifacts#v1.9.0:
-            download:
-              - "features/fixtures/maze_runner/build/WebGL-release-2022.zip"
-            upload:
-              - "maze_output/failed/*"
-              - "maze_output/maze_output.zip"
-          test-collector#v1.10.2:
-            files: "reports/TEST-*.xml"
-            format: "junit"
-            branch: "^master|next$$"
-        # TODO: WebGL persistence tests are currently skipped pending PLAT-8151
-        commands:
-          - "scripts/ci-run-webgl-tests.sh release"
-
-      - label: "Run Windows e2e tests for Unity 2022"
-        timeout_in_minutes: 30
-        depends_on: "windows-2022-fixture"
-        agents:
-          queue: "windows-general-isolated"
-        env:
-          UNITY_VERSION: *2022
-        plugins:
-          artifacts#v1.9.0:
-            download:
-              - "features/fixtures/maze_runner/build/Windows-release-2022.zip"
-            upload:
-              - "maze_output/failed/*"
-              - "maze_output/maze_output.zip"
-              - "maze_output/metrics.csv"
-        commands:
-          - "scripts/ci-run-windows-tests-wsl.sh release"

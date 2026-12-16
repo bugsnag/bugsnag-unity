@@ -10,6 +10,10 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: write
+  pull-requests: write
+  
 jobs:
   update-cli:
     runs-on: ubuntu-latest
@@ -21,7 +25,7 @@ jobs:
     steps:
      
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: next
 
@@ -36,7 +40,7 @@ jobs:
       - name: Install ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 2.7
+          ruby-version: 3.1
 
       - name: Install libcurl4-openssl-dev and net-tools
         run: |
