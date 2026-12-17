@@ -1,24 +1,33 @@
 # Changelog
-
-## TBD
-
+ 
+## 8.9.2 (2026-12-16)
+ 
 ### Enhancements
-
-- Add arm64 iOS simulator support using an XCFramework [#1006](https://github.com/bugsnag/bugsnag-unity/pull/1006)
-- Added `State` property to `IThread` interface to expose thread state information from native error reports [#981](https://github.com/bugsnag/bugsnag-unity/pull/981)
-- Auto-detect `ScriptingBackend`, `DotnetScriptingRuntime`, and `DotnetApiCompatibility` on `Configuration` initialisation [#992](https://github.com/bugsnag/bugsnag-unity/pull/992)
-- Managed (C#) stack frames are now sent with an explicit `inProject` value on all platforms. Engine and third-party namespaces (e.g. `UnityEngine`, `System`, `Cysharp`, `DG.Tweening`) are marked as not in-project. Use the new `Configuration.ProjectNamespaces` and `Configuration.ExcludedNamespaces` options to customise this [#1007](https://github.com/bugsnag/bugsnag-unity/pull/1007)
-
+ 
+- Add arm64 iOS simulator support using an XCFramework
+[#1006](PLAT-17331-request-for-arm64-ios-simulator-support-in-bugsnag-unity by SB-shivamgarg · Pull Request …)
+- Added `State` property to `IThread` interface to expose thread state information from native error reports
+[#981](Added thread.state field by SB-shivamgarg · Pull Request #981 · bugsnag/bugsnag-unity)
+- Auto-detect `ScriptingBackend`, `DotnetScriptingRuntime`, and `DotnetApiCompatibility` on `Configuration` initialisation
+[#992](PLAT-7972 scripting metadata improvement by SB-jigneshR · Pull Request #992 · bugsnag/bugsnag-unity)
+- Managed (C#) stack frames are now sent with an explicit `inProject` value on all platforms. Engine and third-party namespaces (e.g. `UnityEngine`, `System`, `Cysharp`, `DG.Tweening`) are marked as not in-project. Use the new `Configuration.ProjectNamespaces` and `Configuration.ExcludedNamespaces` options to customise this
+[#1007](PLAT-17650: set inProject on managed stack frames by SB-shivamgarg · Pull Request #1007 · bugsnag/bu…)
+ 
 ### Bug Fixes
-
-- Fix breadcrumb sanitization: emit bugsnag_unserializable_values as string[], preserve warnings [#975](https://github.com/bugsnag/bugsnag-unity/pull/975)
-- Fix Android context being overwritten by Activity [#977](https://github.com/bugsnag/bugsnag-unity/pull/977)
-- Added `DsymUUID` in managed event app metadata [#997](https://github.com/bugsnag/bugsnag-unity/pull/997)
-- (Android) Fix native frame library paths being truncated at the first `.so` when the app's package name contains `.so` (e.g. `com.so.myapp`) [#1011](https://github.com/bugsnag/bugsnag-unity/pull/1011)
-
+ 
+- Fix breadcrumb sanitization: emit bugsnag_unserializable_values as string[], preserve warnings
+[#975](Fix breadcrumb sanitization, preserve unserializable warnings, add scenario, update tests by SB-shiv…)
+- Fix Android context being overwritten by Activity
+[#977](Fix Android context being overwritten by Activity by SB-shivamgarg · Pull Request #977 · bugsnag/bug…)
+- Added `DsymUUID` in managed event app metadata
+[#997](Missing dsym UUID reporting in app metadata when there is managed event by SB-shivamgarg · Pull Requ…)
+- (Android) Fix native frame library paths being truncated at the first `.so` when the app's package name contains `.so` (e.g. `com.so.myapp`)
+[#1011](PLAT-17713-Fix frame library path truncated when package name contains ".so" by SB-shivamgarg · Pull…)
+ 
 ### Dependencies
-
-- Update bugsnag-cli to [v3.10.8](https://github.com/bugsnag/bugsnag-cli/releases/tag/v3.10.8) [#1010](https://github.com/bugsnag/bugsnag-unity/pull/1010)
+ 
+- Update bugsnag-cli to [v3.10.8](Release v3.10.8 · bugsnag/bugsnag-cli)
+[#1010](PLAT-17759 Update bugsnag-cli to version v3.10.8 by github-actions[bot] · Pull Request #1010 · bugsn…)
 
 ## 8.9.1 (2026-04-01)
 
