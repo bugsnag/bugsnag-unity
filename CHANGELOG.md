@@ -1,9 +1,15 @@
 # Changelog
- 
+
+## TBD
+
+### Dependencies
+
+Update bugsnag-cocoa to [v7.3.0](https://github.com/bugsnag/bugsnag-cocoa/releases/tag/v7.3.0) [#1018](https://github.com/bugsnag/bugsnag-unity/pull/1018)
+
 ## 8.9.2 (2026-12-16)
- 
+
 ### Enhancements
- 
+
 - Add arm64 iOS simulator support using an XCFramework
 [#1006](PLAT-17331-request-for-arm64-ios-simulator-support-in-bugsnag-unity by SB-shivamgarg · Pull Request …)
 - Added `State` property to `IThread` interface to expose thread state information from native error reports
@@ -12,9 +18,9 @@
 [#992](PLAT-7972 scripting metadata improvement by SB-jigneshR · Pull Request #992 · bugsnag/bugsnag-unity)
 - Managed (C#) stack frames are now sent with an explicit `inProject` value on all platforms. Engine and third-party namespaces (e.g. `UnityEngine`, `System`, `Cysharp`, `DG.Tweening`) are marked as not in-project. Use the new `Configuration.ProjectNamespaces` and `Configuration.ExcludedNamespaces` options to customise this
 [#1007](PLAT-17650: set inProject on managed stack frames by SB-shivamgarg · Pull Request #1007 · bugsnag/bu…)
- 
+
 ### Bug Fixes
- 
+
 - Fix breadcrumb sanitization: emit bugsnag_unserializable_values as string[], preserve warnings
 [#975](Fix breadcrumb sanitization, preserve unserializable warnings, add scenario, update tests by SB-shiv…)
 - Fix Android context being overwritten by Activity
@@ -23,9 +29,9 @@
 [#997](Missing dsym UUID reporting in app metadata when there is managed event by SB-shivamgarg · Pull Requ…)
 - (Android) Fix native frame library paths being truncated at the first `.so` when the app's package name contains `.so` (e.g. `com.so.myapp`)
 [#1011](PLAT-17713-Fix frame library path truncated when package name contains ".so" by SB-shivamgarg · Pull…)
- 
+
 ### Dependencies
- 
+
 - Update bugsnag-cli to [v3.10.8](Release v3.10.8 · bugsnag/bugsnag-cli)
 [#1010](PLAT-17759 Update bugsnag-cli to version v3.10.8 by github-actions[bot] · Pull Request #1010 · bugsn…)
 
