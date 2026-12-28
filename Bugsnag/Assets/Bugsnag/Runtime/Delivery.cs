@@ -30,7 +30,7 @@ namespace BugsnagUnity
 
         private bool _cacheDeliveryInProcess;
 
-        private const int MAX_PAYLOAD_BYTES = 1000000;
+        internal const int MAX_PAYLOAD_BYTES = 1000000;
 
         private const string STRING_TRUNCATION_MESSAGE = "***{0} CHARS TRUNCATED***";
 
@@ -237,7 +237,7 @@ namespace BugsnagUnity
             return payloadAsDictionary[EVENT_KEY_EVENT] as Dictionary<string, object>;
         }
 
-        private byte[] PrepareEventBody(IPayload payload)
+        internal byte[] PrepareEventBody(IPayload payload)
         {
             var serialisedPayload = SerializeObject(payload);
             // If payload is oversized, trim string values in all metadata
@@ -262,7 +262,7 @@ namespace BugsnagUnity
             return serialisedPayload;
         }
 
-        private byte[] PrepareEventBodySimple(IPayload payload)
+        internal byte[] PrepareEventBodySimple(IPayload payload)
         {
             var serialisedPayload = SerializeObject(payload);
 
@@ -289,7 +289,7 @@ namespace BugsnagUnity
             return serialisedPayload;
         }
 
-        private string Hash(byte[] input)
+        internal string Hash(byte[] input)
         {
             using (SHA1Managed sha1 = new SHA1Managed())
             {
@@ -303,7 +303,7 @@ namespace BugsnagUnity
             }
         }
 
-        private bool TruncateBreadcrumbs(Dictionary<string, object> @event, int bytesToRemove)
+        internal bool TruncateBreadcrumbs(Dictionary<string, object> @event, int bytesToRemove)
         {
             var breadcrumbsList = (@event[EVENT_KEY_BREADCRUMBS] as Dictionary<string, object>[]).ToList();
 
@@ -345,7 +345,7 @@ namespace BugsnagUnity
             }
         }
 
-        private bool RemoveAllBreadcrumbs(Dictionary<string, object> @event)
+        internal bool RemoveAllBreadcrumbs(Dictionary<string, object> @event)
         {
             var numExistingCrumbs = (@event[EVENT_KEY_BREADCRUMBS] as Dictionary<string, object>[]).Length;
 
@@ -366,7 +366,7 @@ namespace BugsnagUnity
             return true;
         }
 
-        private bool TruncateMetadata(Dictionary<string, object> @event)
+        internal bool TruncateMetadata(Dictionary<string, object> @event)
         {
             var dataTruncated = false;
             var metadata = @event[EVENT_KEY_METADATA] as Dictionary<string, object>;
@@ -390,7 +390,7 @@ namespace BugsnagUnity
             return dataTruncated;
         }
 
-        private bool RemoveUserMetadata(Dictionary<string, object> @event)
+        internal bool RemoveUserMetadata(Dictionary<string, object> @event)
         {
             var dataRemoved = false;
             var metadata = @event[EVENT_KEY_METADATA] as Dictionary<string, object>;
@@ -405,7 +405,7 @@ namespace BugsnagUnity
             return dataRemoved;
         }
 
-        private bool TruncateStringsInDictionary(Dictionary<string, object> section)
+        internal bool TruncateStringsInDictionary(Dictionary<string, object> section)
         {
             var stringTruncated = false;
             foreach (var key in section.Keys.ToList())
@@ -564,7 +564,7 @@ namespace BugsnagUnity
             _cacheDeliveryInProcess = false;
         }
 
-        private IEnumerator ProcessCachedItems(Type t)
+        internal IEnumerator ProcessCachedItems(Type t)
         {
             bool isSession = t.Equals(typeof(SessionReport));
             var cachedPayloads = isSession ? _cacheManager.GetCachedSessionIds() : _cacheManager.GetCachedEventIds();
