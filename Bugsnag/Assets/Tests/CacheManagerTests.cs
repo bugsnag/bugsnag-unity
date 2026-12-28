@@ -61,7 +61,7 @@ namespace BugsnagUnityTests
 
         private static CacheManager MakeCacheManager(int maxEvents = 32, int maxSessions = 128, bool generateAnonymousId = true)
         {
-            var config = new Configuration("test-key")
+            var config = new Configuration(TestConstants.ApiKey)
             {
                 MaxPersistedEvents = maxEvents,
                 MaxPersistedSessions = maxSessions,

@@ -19,8 +19,8 @@ namespace BugsnagUnityTests
 
         internal static Configuration MakeConfig(int maxStringValueLength = 10000)
         {
-            var config = new Configuration("test-key");
-            config.Endpoints.Configure("test-key");
+            var config = new Configuration(TestConstants.ApiKey);
+            config.Endpoints.Configure(TestConstants.ApiKey);
             config.MaxStringValueLength = maxStringValueLength;
             return config;
         }
@@ -47,7 +47,7 @@ namespace BugsnagUnityTests
                 handledState ?? HandledState.ForHandledException(),
                 breadcrumbs ?? new List<Breadcrumb>(),
                 null,
-                "test-api-key",
+                TestConstants.ApiKey,
                 new OrderedDictionary(),
                 null
             );

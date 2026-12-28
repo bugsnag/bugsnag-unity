@@ -14,15 +14,13 @@ namespace BugsnagUnityTests
     [TestFixture]
     public class BugsnagSettingsObjectTests
     {
-        private const string ApiKey = "abcdef1234567890abcdef1234567890";
-
         private BugsnagSettingsObject _settings;
 
         [SetUp]
         public void SetUp()
         {
             _settings = ScriptableObject.CreateInstance<BugsnagSettingsObject>();
-            _settings.ApiKey = ApiKey;
+            _settings.ApiKey = TestConstants.ApiKey;
             // Unity fills serialised arrays in when it loads the asset; a fresh instance may leave them null.
             _settings.DiscardClasses = new string[0];
         }
@@ -59,7 +57,7 @@ namespace BugsnagUnityTests
 
             var config = _settings.GetConfig();
 
-            Assert.AreEqual(ApiKey, config.ApiKey);
+            Assert.AreEqual(TestConstants.ApiKey, config.ApiKey);
             Assert.IsFalse(config.AutoDetectErrors);
             Assert.IsFalse(config.AutoTrackSessions);
             Assert.AreEqual("my-app-type", config.AppType);
@@ -140,7 +138,7 @@ namespace BugsnagUnityTests
         {
             _settings.AppHangThresholdMillis = 0;
 
-            Assert.AreEqual(new Configuration(ApiKey).AppHangThresholdMillis, _settings.GetConfig().AppHangThresholdMillis);
+            Assert.AreEqual(new Configuration(TestConstants.ApiKey).AppHangThresholdMillis, _settings.GetConfig().AppHangThresholdMillis);
         }
 
         // ---- Enabled breadcrumb types ----
@@ -219,7 +217,7 @@ namespace BugsnagUnityTests
             _settings.SessionEndpoint = "https://sessions.example.com";
 
             var config = _settings.GetConfig();
-            config.Endpoints.Configure(ApiKey);
+            config.Endpoints.Configure(TestConstants.ApiKey);
 
             Assert.AreEqual(new Uri("https://notify.example.com"), config.Endpoints.NotifyEndpoint);
             Assert.AreEqual(new Uri("https://sessions.example.com"), config.Endpoints.SessionEndpoint);
@@ -232,7 +230,7 @@ namespace BugsnagUnityTests
             _settings.SessionEndpoint = string.Empty;
 
             var config = _settings.GetConfig();
-            config.Endpoints.Configure(ApiKey);
+            config.Endpoints.Configure(TestConstants.ApiKey);
 
             Assert.AreEqual(new Uri("https://notify.bugsnag.com"), config.Endpoints.NotifyEndpoint);
             Assert.AreEqual(new Uri("https://sessions.bugsnag.com"), config.Endpoints.SessionEndpoint);
@@ -242,7 +240,7 @@ namespace BugsnagUnityTests
         public void GetConfig_NoEndpointsSet_KeepsDefaultEndpoints()
         {
             var config = _settings.GetConfig();
-            config.Endpoints.Configure(ApiKey);
+            config.Endpoints.Configure(TestConstants.ApiKey);
 
             Assert.AreEqual(new Uri("https://notify.bugsnag.com"), config.Endpoints.NotifyEndpoint);
             Assert.AreEqual(new Uri("https://sessions.bugsnag.com"), config.Endpoints.SessionEndpoint);
@@ -280,7 +278,7 @@ namespace BugsnagUnityTests
         {
             _settings.EnabledReleaseStages = new string[0];
 
-            Assert.AreEqual(new Configuration(ApiKey).EnabledReleaseStages, _settings.GetConfig().EnabledReleaseStages);
+            Assert.AreEqual(new Configuration(TestConstants.ApiKey).EnabledReleaseStages, _settings.GetConfig().EnabledReleaseStages);
         }
 
         [Test]
@@ -288,7 +286,7 @@ namespace BugsnagUnityTests
         {
             _settings.EnabledReleaseStages = null;
 
-            Assert.AreEqual(new Configuration(ApiKey).EnabledReleaseStages, _settings.GetConfig().EnabledReleaseStages);
+            Assert.AreEqual(new Configuration(TestConstants.ApiKey).EnabledReleaseStages, _settings.GetConfig().EnabledReleaseStages);
         }
 
         // ---- Redacted keys / discard classes ----
