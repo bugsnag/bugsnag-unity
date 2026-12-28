@@ -194,6 +194,8 @@ namespace BugsnagUnityTests
             var nested = new Dictionary<string, object> { { "inner", new string('a', 100) } };
             var section = new Dictionary<string, object> { { "outer", nested } };
 
+            // The return value is not asserted: the nested branch currently drops the child's result
+            // (known issue, see PLAT-18051), so only the truncated value itself is checked here.
             delivery.TruncateStringsInDictionary(section);
 
             StringAssert.EndsWith(TruncationMessageSuffix, (string)nested["inner"]);
@@ -456,6 +458,7 @@ namespace BugsnagUnityTests
             var body = delivery.PrepareEventBody(report);
 
             Assert.Less(body.Length, originalLength);
+            Assert.LessOrEqual(body.Length, Delivery.MAX_PAYLOAD_BYTES);
             var text = Body(body);
             StringAssert.Contains(BreadcrumbTruncationSuffix, text);
             StringAssert.Contains("\"crumb0\"", text);

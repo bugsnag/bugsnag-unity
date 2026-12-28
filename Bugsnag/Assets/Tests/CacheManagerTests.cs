@@ -86,6 +86,13 @@ namespace BugsnagUnityTests
                 // not supported on every platform; the write time below covers it
             }
             File.SetLastWriteTimeUtc(path, utcTime);
+
+            // Don't let tests run with the wrong timestamps on a platform where creation time can't be moved.
+            var actual = File.GetCreationTimeUtc(path);
+            if (Math.Abs((actual - utcTime).TotalSeconds) > 2)
+            {
+                Assert.Ignore("Cannot set file creation time on this platform (wanted " + utcTime.ToString("o") + ", got " + actual.ToString("o") + ")");
+            }
         }
 
         // ---- Construction ----
